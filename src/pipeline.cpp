@@ -1,3 +1,5 @@
+#include <acul/memory/shared_ptr.hpp>
+#include <acul/utility.hpp>
 #include <acul/io/fs/file.hpp>
 #include <agrb/pipeline.hpp>
 
@@ -120,10 +122,10 @@ namespace agrb
             auto value = umbf::get_block(block);
             acul::shared_ptr<agrb::shader_block> shader;
             if (value) shader = acul::make_shared<agrb::shader_block>(
-                std::move(*static_cast<agrb::shader_block *>(value.get())));
-            if (shader) _shaders[shader->id].data = std::move(shader);
+                acul::move(*static_cast<agrb::shader_block *>(value.get())));
+            if (shader) _shaders[shader->id].data = acul::move(shader);
         }
-        _libraries.emplace(key, std::move(file));
+        _libraries.emplace(key, acul::move(file));
         return acul::make_op_success();
     }
 

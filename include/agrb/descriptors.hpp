@@ -5,8 +5,8 @@
  */
 #pragma once
 
+#include <acul/memory/shared_ptr.hpp>
 #include <acul/hash/hashmap.hpp>
-#include <acul/memory/smart_ptr.hpp>
 #include "device.hpp"
 
 namespace agrb

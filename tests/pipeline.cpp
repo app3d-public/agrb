@@ -1,3 +1,5 @@
+#include <acul/memory/shared_ptr.hpp>
+#include <acul/utility.hpp>
 #include <agrb/pipeline.hpp>
 #include <acul/hash/hashmap.hpp>
 #include "env.hpp"
@@ -28,7 +30,7 @@ static shader_block_cache load_shader_cache(const acul::string &library_path)
         if (block->signature != AGRB_SIGN_ID_SHADER) continue;
         auto value = umbf::get_block(block);
         auto shader = value ? acul::make_shared<shader_block>(
-                                  std::move(*static_cast<shader_block *>(value.get())))
+                                  acul::move(*static_cast<shader_block *>(value.get())))
                             : nullptr;
         if (shader) cache.emplace(shader->id, shader);
     }

@@ -1,3 +1,6 @@
+#include <acul/memory/shared_ptr.hpp>
+#include <acul/io/stdio.hpp>
+#include <acul/utility.hpp>
 #include <acul/io/fs/file.hpp>
 #include <acul/io/fs/path.hpp>
 #include <acul/string/utils.hpp>
@@ -38,23 +41,23 @@ namespace
         }
         catch (const args::Help &)
         {
-            std::printf("%s", parser.Help().c_str());
+            acul::printf("%s", parser.Help().c_str());
             return false;
         }
         catch (const args::ParseError &e)
         {
-            std::fprintf(stderr, "%s\n%s", e.what(), parser.Help().c_str());
+            acul::fprintf(stderr, "%s\n%s", e.what(), parser.Help().c_str());
             return false;
         }
         catch (const args::ValidationError &e)
         {
-            std::fprintf(stderr, "%s\n%s", e.what(), parser.Help().c_str());
+            acul::fprintf(stderr, "%s\n%s", e.what(), parser.Help().c_str());
             return false;
         }
 
         if (!input || !output)
         {
-            std::fprintf(stderr, "Both --input and --output are required\n%s", parser.Help().c_str());
+            acul::fprintf(stderr, "Both --input and --output are required\n%s", parser.Help().c_str());
             return false;
         }
 
@@ -64,7 +67,7 @@ namespace
 
         if (cfg.compression < 0 || cfg.compression > 22)
         {
-            std::fprintf(stderr, "Compression must be in range [0..22]\n");
+            acul::fprintf(stderr, "Compression must be in range [0..22]\n");
             return false;
         }
 
@@ -77,7 +80,7 @@ namespace
         const auto &lr = files.result();
         if (!lr.success())
         {
-            std::fprintf(stderr, "Failed to list files in '%s' (error=0x%016llx)\n", input_dir.c_str(),
+            acul::fprintf(stderr, "Failed to list files in '%s' (error=0x%016llx)\n", input_dir.c_str(),
                          static_cast<unsigned long long>(static_cast<u64>(lr)));
             return false;
         }
@@ -93,14 +96,14 @@ namespace
             unsigned long long parsed = 0;
             if (!acul::stoull_hex(cursor, parsed) || *cursor != '\0')
             {
-                std::fprintf(stderr, "Skipping '%s': filename stem must be final hex shader ID\n", file_name.c_str());
+                acul::fprintf(stderr, "Skipping '%s': filename stem must be final hex shader ID\n", file_name.c_str());
                 continue;
             }
             const u64 id = static_cast<u64>(parsed);
 
             if (!unique_ids.insert(id).second)
             {
-                std::fprintf(stderr, "Duplicate shader id 0x%016llX from '%s'\n", static_cast<unsigned long long>(id),
+                acul::fprintf(stderr, "Duplicate shader id 0x%016llX from '%s'\n", static_cast<unsigned long long>(id),
                              file_name.c_str());
                 return false;
             }
@@ -127,7 +130,7 @@ int main(int argc, char **argv)
 
     if (entries.empty())
     {
-        std::fprintf(stderr, "No .spv files found in '%s'\n", cfg.input_dir.c_str());
+        acul::fprintf(stderr, "No .spv files found in '%s'\n", cfg.input_dir.c_str());
         agrb::destroy_library();
         return 2;
     }
@@ -139,16 +142,16 @@ int main(int argc, char **argv)
         acul::vector<char> bytes;
         if (!acul::fs::read_binary(entry.path, bytes))
         {
-            std::fprintf(stderr, "Failed to read shader binary '%s'\n", entry.path.c_str());
+            acul::fprintf(stderr, "Failed to read shader binary '%s'\n", entry.path.c_str());
             agrb::destroy_library();
             return 2;
         }
 
         auto block = acul::make_shared<agrb::shader_block>();
         block->id = entry.id;
-        block->code = std::move(bytes);
+        block->code = acul::move(bytes);
 
-        shader_blocks.push_back(std::move(block));
+        shader_blocks.push_back(acul::move(block));
     }
 
     umbf::Header header;
@@ -167,7 +170,7 @@ int main(int argc, char **argv)
     const auto create_result = umbf::create_write_descriptor(cfg.output_file, header, file, cfg.compression);
     if (!create_result.success())
     {
-        std::fprintf(stderr, "Failed to create umbf file '%s'\n", cfg.output_file.c_str());
+        acul::fprintf(stderr, "Failed to create umbf file '%s'\n", cfg.output_file.c_str());
         agrb::destroy_library();
         return 2;
     }
@@ -180,10 +183,10 @@ int main(int argc, char **argv)
 
     if (!ok)
     {
-        std::fprintf(stderr, "Failed to save umbf file '%s'\n", cfg.output_file.c_str());
+        acul::fprintf(stderr, "Failed to save umbf file '%s'\n", cfg.output_file.c_str());
         return 2;
     }
 
-    std::printf("Packed %zu shaders into %s\n", static_cast<size_t>(entries.size()), cfg.output_file.c_str());
+    acul::printf("Packed %zu shaders into %s\n", static_cast<size_t>(entries.size()), cfg.output_file.c_str());
     return 0;
 }

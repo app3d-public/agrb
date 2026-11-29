@@ -1,5 +1,6 @@
+#include <acul/algorithm.hpp>
+#include <acul/utility.hpp>
 #include <agrb/vector.hpp>
-#include <numeric>
 #include "env.hpp"
 
 using namespace agrb;
@@ -74,7 +75,7 @@ void test_vector_move(device &d)
     v1.push_back(200);
 
     // Move
-    vector<int> v4 = std::move(v1);
+    vector<int> v4 = acul::move(v1);
     assert(v4.size() == 2);
     assert(v4[0] == 100);
     assert(v4[1] == 200);
@@ -143,12 +144,12 @@ void test_vector_iterators(device &d)
     b.instance_count = 5;
     vector<int> v(d, b);
     assert(v.data().mapped);
-    std::iota(v.begin(), v.end(), 10);
+    acul::iota(v.begin(), v.end(), 10);
 
-    assert(std::find(v.begin(), v.end(), 12) != v.end());
-    assert(std::find(v.begin(), v.end(), 999) == v.end());
+    assert(acul::find(v.begin(), v.end(), 12) != v.end());
+    assert(acul::find(v.begin(), v.end(), 999) == v.end());
 
-    auto it = std::find_if(v.begin(), v.end(), [](int x) { return x > 12; });
+    auto it = acul::find_if(v.begin(), v.end(), [](int x) { return x > 12; });
     assert(it != v.end());
     assert(*it == 13);
 }

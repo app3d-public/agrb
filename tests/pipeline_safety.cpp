@@ -1,7 +1,6 @@
+#include <acul/limits.hpp>
 #include <agrb/pipeline.hpp>
 #include <cassert>
-#include <cstdint>
-#include <limits>
 
 namespace
 {
@@ -40,7 +39,7 @@ void test_pipeline_safety()
         batch.artifacts.emplace_back();
         // Exact failure from the user dump: five requested records, two list nodes.
         assert(!batch.allocate_pipelines(device, 5));
-        assert(!batch.allocate_pipelines(device, std::numeric_limits<size_t>::max()));
+        assert(!batch.allocate_pipelines(device, acul::numeric_limits<size_t>::max()));
         assert(!batch.allocate_pipelines(device, 2)); // Failed/unconfigured artifacts never reach Vulkan.
         assert(calls == 0);
         vk::PipelineShaderStageCreateInfo stage;
